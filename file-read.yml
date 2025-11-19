@@ -1,0 +1,25 @@
+rules:
+  - id: find-file-related-methods
+    patterns:
+      - pattern-inside: |
+          class $CLASS {
+            ...
+          }
+      - pattern: |
+          $MODIFIERS $RETURN $METHOD($PARAMS) {
+            ...
+          }
+      - metavariable-regex:
+          metavariable: $METHOD
+          # regex: '(?i).*(file|File).*'
+          regex: 'zipFiles'
+    message: |
+      发现文件相关函数
+      类: $CLASS
+      方法: $METHOD
+      返回类型: $RETURN
+      参数: $PARAMS
+      文件: $PATH
+      行号: $LINE
+    languages: [java]
+    severity: INFO
