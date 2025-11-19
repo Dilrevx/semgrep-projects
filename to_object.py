@@ -43,6 +43,7 @@ def transform_semgrep_to_target_format(results_file, output_file):
             class_methods[class_name]['methods'].add(f"{return_type} {method_name}")
     
     output_data["objectName"] = "Database"
+    output_data['actions_count'] = 0
     output_data["actions"] = []
     # 转换为目标格式
     for class_name, class_data in class_methods.items():
@@ -67,7 +68,7 @@ def transform_semgrep_to_target_format(results_file, output_file):
             action["files"].append(file_entry)
         
         output_data["actions"].append(action)
-    
+    output_data['actions_count'] = len(output_data["actions"])
     
     # 保存转换后的结果
     with open(output_file, 'w', encoding='utf-8') as f:
