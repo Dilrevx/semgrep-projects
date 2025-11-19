@@ -1,22 +1,29 @@
 rules:
-  - id: detect-sql-execution-trace
-    # 开启污点分析模式
-    mode: taint
+  - id: find-executequery-calls
+    patterns:
+      - pattern: |
+          $CONN.executeQuery(...)
+      - pattern-inside: |
+          $TYPE $METHOD(...) {
+            ...
+          }
+    message: |
+      发现 executeQuery 调用
+      文件: $CONN.getFile()
+      位置: 行 $CONN.getLine()
     languages: [java]
-    message: "Found SQL string propagating to executeQuery: $SOURCE"
-    severity: WARNING
-    
-    # 1. Source (源头): 定义符合 select/update/delete 的字符串
-    pattern-sources:
-      - pattern-regex: "(?i)^\\s*(select|update|delete|insert).*"
+    severity: INFO
 
-    # 2. Sink (终点): 定义 executeQuery 的调用
-    pattern-sinks:
-      - pattern: conn.executeQuery(...)
-      - pattern: conn.executeUpdate(...)
-      - pattern: conn.prepareStatement(...)
-      # 针对特定框架可以加更多，例如: $TEMPLATE.query(...)
-
-    # (可选) 3. Sanitizers (阻断): 如果经过了某些清洗函数，停止追踪
-    # pattern-sanitizers:
-    #   - pattern: MySecurityUtil.clean(...)
+  # - id: find-select-statements
+  #   patterns:
+  #     - pattern: |
+  #         $QUERY
+  #     - metavariable-regex:
+  #         metavariable: $QUERY
+  #         regex: '(?i)select\s+.*?\s+from'
+  #   message: |
+  #     发现 SELECT 语句: $QUERY
+  #     文件: $QUERY.getFile()  
+  #     位置: 行 $QUERY.getLine()
+  #   languages: [java]
+  #   severity: INFO
