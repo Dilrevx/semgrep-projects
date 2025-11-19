@@ -1,25 +1,18 @@
 rules:
-  - id: find-file-related-methods
-    patterns:
-      - pattern-inside: |
-          class $CLASS {
-            ...
-          }
-      - pattern: |
-          $MODIFIERS $RETURN $METHOD($PARAMS) {
-            ...
-          }
-      - metavariable-regex:
-          metavariable: $METHOD
-          # regex: '(?i).*(file|File).*'
-          regex: 'zipFiles'
+  - id: find-zipfiles-method-definition
+  # 很奇怪，这个 public 不能被 $MODIFIERS 捕获，但是如果明文的话可以过滤
+    # pattern: |
+    #   public $RETURN zipFiles(...)
+    pattern: |
+      $RETURN zipFiles($ARGS) {
+        ...
+      }
     message: |
-      发现文件相关函数
-      类: $CLASS
-      方法: $METHOD
+      🎯 找到 zipFiles 方法定义!
+      MODIFIERS: $MODIFIERS
       返回类型: $RETURN
-      参数: $PARAMS
       文件: $PATH
       行号: $LINE
     languages: [java]
-    severity: INFO
+    severity: WARNING
+
