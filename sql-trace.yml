@@ -1,29 +1,18 @@
 rules:
-  - id: find-executequery-calls
+  - id: find-executequery-caller
     patterns:
-      - pattern: |
-          $CONN.executeQuery(...)
       - pattern-inside: |
-          $TYPE $METHOD(...) {
+          $RETURN_TYPE $METHOD_NAME(...) {
+            ...
+            $CONN.executeQuery(...);
             ...
           }
+      - pattern: $CONN.executeQuery(...)
     message: |
-      发现 executeQuery 调用
-      文件: $CONN.getFile()
-      位置: 行 $CONN.getLine()
+      在方法 $METHOD_NAME 中调用了 executeQuery
+      调用者方法: $METHOD_NAME
+      返回类型: $RETURN_TYPE
+      文件: $PATH
+      位置: 行 $LINE
     languages: [java]
     severity: INFO
-
-  # - id: find-select-statements
-  #   patterns:
-  #     - pattern: |
-  #         $QUERY
-  #     - metavariable-regex:
-  #         metavariable: $QUERY
-  #         regex: '(?i)select\s+.*?\s+from'
-  #   message: |
-  #     发现 SELECT 语句: $QUERY
-  #     文件: $QUERY.getFile()  
-  #     位置: 行 $QUERY.getLine()
-  #   languages: [java]
-  #   severity: INFO
