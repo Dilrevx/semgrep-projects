@@ -1,18 +1,26 @@
 rules:
-  - id: find-executequery-caller
+  - id: simple-executequery-finder
+    pattern: |
+      $VAR.executeQuery($SQL)
+    message: |
+      📍 发现 executeQuery 调用
+      📁 文件: $PATH
+      🗂️ 行号: $LINE
+      🔧 调用代码: `$VAR.executeQuery($SQL)`
+      📝 SQL参数: $SQL
+    languages: [java]
+    severity: WARNING
+
+  - id: method-context-finder
     patterns:
       - pattern-inside: |
-          $RETURN_TYPE $METHOD_NAME(...) {
-            ...
-            $CONN.executeQuery(...);
-            ...
-          }
-      - pattern: $CONN.executeQuery(...)
+          $RETURN $METHOD(...) { ... }
+      - pattern: $VAR.executeQuery(...)
     message: |
-      在方法 $METHOD_NAME 中调用了 executeQuery
-      调用者方法: $METHOD_NAME
-      返回类型: $RETURN_TYPE
-      文件: $PATH
-      位置: 行 $LINE
+      📍 在方法中调用 executeQuery
+      🏷️ 方法名: $METHOD
+      📋 返回类型: $RETURN  
+      📁 文件: $PATH
+      🗂️ 行号: $LINE
     languages: [java]
     severity: INFO
